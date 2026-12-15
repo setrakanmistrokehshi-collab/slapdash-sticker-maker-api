@@ -1,9 +1,15 @@
-import jwt from 'jsonwebtoken';
+import { SignJWT, jwtVerify } from 'jose';
 import { User } from '../_models/index.js';
 
 // Strategy: JWT in an httpOnly, SameSite=Lax, Secure cookie (not readable by page scripts).
 export const COOKIE = 'sd_token';
 const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
+const encoder = new TextEncoder();
+
+const jwtSecret = () => {
+  if (!process.env.JWT_SECRET) throw new Error('JWT_SECRET is not set');
+  return encoder.encode(process.env.JWT_SECRET);
+};
 
 const adminEmails = () =>
   (process.env.ADMIN_EMAILS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
@@ -11,8 +17,12 @@ const adminEmails = () =>
 export const isAdminUser = (u) => !!u && (u.role === 'admin' || adminEmails().includes(String(u.email).toLowerCase()));
 export const isProUser = (u) => !!u && !!u.isPro && (!u.proExpiresAt || new Date(u.proExpiresAt) > new Date());
 
-export function signToken(user) {
-  return jwt.sign({ sub: String(user._id) }, process.env.JWT_SECRET, { expiresIn: '7d', algorithm: 'HS256' });
+export async function signToken(user) {
+  return new SignJWT({ sub: String(user._id) })
+    .setProtectedHeader({ alg: 'HS256' })
+    .setIssuedAt()
+    .setExpirationTime('7d')
+    .sign(jwtSecret());
 }
 export function setAuthCookie(res, token) {
   res.cookie(COOKIE, token, {
@@ -42,7 +52,8 @@ async function load(req) {
   const token = req.cookies?.[COOKIE];
   if (!token) return { user: null };
   try {
-    const { sub } = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
+    const { payload } = await jwtVerify(token, jwtSecret(), { algorithms: ['HS256'] });
+    const { sub } = payload;
     const user = await User.findById(sub).select('-password').lean();
     return { user: user || null };
   } catch {

@@ -1,4 +1,5 @@
 import express from 'express';
+import dotenv from 'dotenv';
 import helmet from 'helmet';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
@@ -12,6 +13,8 @@ import uploadRoutes from './_routes/upload.js';
 import creationRoutes from './_routes/creations.js';
 import billingRoutes, { webhookHandler } from './_routes/billing.js';
 import adminRoutes from './_routes/admin.js';
+
+dotenv.config({ path: ['.env.local', '.env'] });
 
 const app = express();
 app.set('trust proxy', 1); // Vercel sits in front: needed for the real client IP (rate limits)
