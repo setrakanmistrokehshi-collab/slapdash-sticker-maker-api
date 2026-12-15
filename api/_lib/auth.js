@@ -25,15 +25,24 @@ export async function signToken(user) {
     .sign(jwtSecret());
 }
 export function setAuthCookie(res, token) {
+  const production = process.env.NODE_ENV === 'production' || process.env.VERCEL === '1';
   res.cookie(COOKIE, token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production' || process.env.VERCEL === '1',
-    sameSite: 'lax',
+    secure: production,
+    sameSite: production ? 'none' : 'lax',
     maxAge: SEVEN_DAYS,
     path: '/',
   });
 }
-export const clearAuthCookie = (res) => res.clearCookie(COOKIE, { path: '/' });
+export const clearAuthCookie = (res) => {
+  const production = process.env.NODE_ENV === 'production' || process.env.VERCEL === '1';
+  res.clearCookie(COOKIE, {
+    httpOnly: true,
+    secure: production,
+    sameSite: production ? 'none' : 'lax',
+    path: '/',
+  });
+};
 
 export function publicUser(u) {
   return {
