@@ -45,15 +45,15 @@ app.use(
     referrerPolicy: { policy: 'no-referrer-when-downgrade' },
   })
 );
-app.use((req, res, next) => {
+app.use((_req, res, next) => {
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(self), geolocation=()');
   next();
 });
 
-// CORS: ONLY our frontend origin, with credentials. Never "*".
+// CORS: ONLY our frontend origin, with credentials. Never "*.
 app.use(cors({ origin: FRONTEND_URL, credentials: true, methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'], allowedHeaders: ['Content-Type'], maxAge: 600 }));
 
-app.use(async (req, res, next) => {
+app.use(async (_req, res, next) => {
   try {
     await connectDB();
     next();
@@ -78,14 +78,18 @@ app.use('/api/billing', billingRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api', publicRoutes);
 
-app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
+app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
 
 // Never leak stack traces or internals.
 // eslint-disable-next-line no-unused-vars
-app.use((err, req, res, next) => {
+app.use((err, _req, res) => {
   console.error('Unhandled:', err?.name, err?.message);
   if (err?.type === 'entity.parse.failed') return res.status(400).json({ error: 'Bad JSON' });
-  if (err?.name === 'MongooseServerSelectionError' || err?.name === 'MongoNetworkError') {
+  if (
+    err?.name === 'MongooseServerSelectionError'
+    || err?.name === 'MongoNetworkError'
+    || ['ENOTFOUND', 'ECONNREFUSED', 'ETIMEDOUT'].includes(err?.code)
+  ) {
     return res.status(503).json({
       error: 'The database is temporarily unavailable. Please try again in a moment.',
       code: 'DATABASE_UNAVAILABLE',

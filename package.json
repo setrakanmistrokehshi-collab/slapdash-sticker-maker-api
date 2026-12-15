@@ -10,6 +10,7 @@
   "scripts": {
     "build": "npm run check",
     "dev": "vercel dev",
+    "start": "node api/server.js",
     "check": "node scripts/check.mjs"
   },
   "dependencies": {
