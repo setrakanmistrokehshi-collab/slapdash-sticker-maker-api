@@ -82,7 +82,7 @@ app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
 
 // Never leak stack traces or internals.
 // eslint-disable-next-line no-unused-vars
-app.use((err, _req, res) => {
+app.use((err, _req, res, _next) => {
   console.error('Unhandled:', err?.name, err?.message);
   if (err?.type === 'entity.parse.failed') return res.status(400).json({ error: 'Bad JSON' });
   if (
