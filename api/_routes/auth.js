@@ -81,7 +81,7 @@ router.post(
   }
 );
 
-router.post('/logout', (req, res) => {
+router.post('/logout', (_req, res) => {
   clearAuthCookie(res);
   res.json({ ok: true });
 });
