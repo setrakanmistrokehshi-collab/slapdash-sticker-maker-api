@@ -50,6 +50,14 @@ app.use((_req, res, next) => {
   next();
 });
 
+app.get('/', (_req, res) => {
+  res.json({
+    ok: true,
+    service: 'Slapdash API',
+    health: '/api/health',
+  });
+});
+
 // CORS: ONLY our frontend origin, with credentials. Never "*.
 app.use(cors({ origin: FRONTEND_URL, credentials: true, methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'], allowedHeaders: ['Content-Type'], maxAge: 600 }));
 
