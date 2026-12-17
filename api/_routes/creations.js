@@ -5,7 +5,7 @@ import { Creation, User } from '../_models/index.js';
 import { optionalAuth, requireAuth, isProUser } from '../_lib/auth.js';
 import { creationLimiter } from '../_lib/rateLimit.js';
 import { validate, cleanText, getSettings } from '../_lib/util.js';
-import { cloudBase, destroyImage } from '../_lib/files.js';
+import { cloudBase, destroyImage, isOwnedCreationPublicId } from '../_lib/files.js';
 
 const router = Router();
 
@@ -30,6 +30,7 @@ router.post(
       if (pro && req.body.imageUrl) {
         // Only accept images that live in OUR Cloudinary account (blocks arbitrary external URLs).
         if (!String(req.body.imageUrl).startsWith(cloudBase())) return res.status(400).json({ error: 'Invalid image' });
+        if (!isOwnedCreationPublicId(req.user.id, req.body.publicId)) return res.status(400).json({ error: 'Invalid image' });
         imageUrl = req.body.imageUrl;
         publicId = String(req.body.publicId || '');
       }

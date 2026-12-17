@@ -11,7 +11,7 @@ router.post('/', requireAuth, requirePro, uploadLimiter, single('file'), async (
     if (!req.file) return res.status(400).json({ error: 'No file' });
     const real = sniff(req.file.buffer);
     if (!real || real !== req.file.mimetype) return res.status(400).json({ error: 'Only JPG, PNG, WEBP or GIF images are allowed' });
-    const r = await uploadBuffer(req.file.buffer, 'creations');
+    const r = await uploadBuffer(req.file.buffer, `creations/${req.user.id}`);
     res.status(201).json({ url: r.secure_url, publicId: r.public_id, size: r.bytes });
   } catch (e) {
     next(e);

@@ -57,6 +57,12 @@ export function uploadBuffer(buffer, folder) {
       .end(buffer);
   });
 }
+
+export function isOwnedCreationPublicId(userId, publicId) {
+  const prefix = `slapdash/creations/${String(userId)}/`;
+  return typeof publicId === 'string' && publicId.startsWith(prefix);
+}
+
 export async function destroyImage(publicId) {
   if (!publicId) return;
   config();

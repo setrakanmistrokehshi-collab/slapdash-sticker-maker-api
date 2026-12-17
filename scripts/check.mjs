@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import { cleanText, csvCell, escapeRegex } from '../api/_lib/util.js';
-import { sniff } from '../api/_lib/files.js';
+import { isOwnedCreationPublicId, sniff } from '../api/_lib/files.js';
 import { PRODUCTS, PRODUCT_KEYS, webhooks } from '../api/_lib/bachs.js';
 import { isAdminUser, isProUser } from '../api/_lib/auth.js';
 
@@ -17,6 +17,10 @@ assert.equal(sniff(Buffer.from('89504e470d0a1a0a0000000000', 'hex')), 'image/png
 assert.equal(sniff(Buffer.from('ffd8ffe000104a4649460001010000010001', 'hex')), 'image/jpeg');
 assert.equal(sniff(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>')), null);
 assert.equal(sniff(Buffer.from('MZ\x90\x00\x03\x00\x00\x00\x04\x00\x00\x00')), null);
+
+assert.equal(isOwnedCreationPublicId('507f1f77bcf86cd799439011', 'slapdash/creations/507f1f77bcf86cd799439011/asset'), true);
+assert.equal(isOwnedCreationPublicId('507f1f77bcf86cd799439011', 'slapdash/creations/507f1f77bcf86cd799439012/asset'), false);
+assert.equal(isOwnedCreationPublicId('507f1f77bcf86cd799439011', 'slapdash/templates/asset'), false);
 
 assert.deepEqual(PRODUCT_KEYS, ['slapdash_pro_monthly', 'slapdash_pro_yearly', 'naija_pack', 'birthday_pack']);
 assert.equal(PRODUCTS.naija_pack.amount, '500.00');
