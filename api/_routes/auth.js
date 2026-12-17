@@ -68,8 +68,29 @@ router.post(
       const user = await User.findOne({ email: req.body.email }).select('+password');
       const ok = await verifyPassword(req.body.password, user?.password);
       if (!user || !ok) return res.status(401).json({ error: 'Invalid credentials' });
+      if (isAdminUser(user)) return res.status(401).json({ error: 'Invalid credentials' });
       if (user.isBanned) return res.status(403).json({ error: 'Account suspended' });
-      if (isAdminUser(user) && user.role !== 'admin') {
+      setAuthCookie(res, await signToken(user));
+      res.json({ user: publicUser(user) });
+    } catch (e) {
+      next(e);
+    }
+  }
+);
+
+router.post(
+  '/admin-login',
+  loginLimiter,
+  body('email').isEmail().isLength({ max: 254 }).normalizeEmail(),
+  body('password').isString().isLength({ min: 1, max: 128 }),
+  async (req, res, next) => {
+    try {
+      if (!validationResult(req).isEmpty()) return res.status(401).json({ error: 'Invalid credentials' });
+      const user = await User.findOne({ email: req.body.email }).select('+password');
+      const ok = await verifyPassword(req.body.password, user?.password);
+      if (!user || !ok || !isAdminUser(user)) return res.status(401).json({ error: 'Invalid credentials' });
+      if (user.isBanned) return res.status(403).json({ error: 'Account suspended' });
+      if (user.role !== 'admin') {
         user.role = 'admin';
         await user.save();
       }
