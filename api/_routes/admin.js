@@ -158,7 +158,7 @@ router.get('/users/:id', oid(), validate, async (req, res, next) => {
 router.patch('/users/:id/role', oid(), body('role').isIn(['user', 'admin']), validate, async (req, res, next) => {
   try {
     if (req.params.id === req.user.id) return res.status(400).json({ error: 'You cannot change your own role' });
-    const u = await User.findByIdAndUpdate(req.params.id, { role: req.body.role }, { new: true });
+    const u = await User.findByIdAndUpdate(req.params.id, { role: req.body.role }, { returnDocument: 'after' });
     if (!u) return res.status(404).json({ error: 'Not found' });
     res.json({ user: userRow(u) });
   } catch (e) {
@@ -170,7 +170,7 @@ router.patch('/users/:id/pro', oid(), body('isPro').isBoolean(), body('proExpire
   try {
     const isPro = req.body.isPro === true || req.body.isPro === 'true';
     const set = isPro ? { isPro: true, proExpiresAt: req.body.proExpiresAt ? new Date(req.body.proExpiresAt) : null } : { isPro: false, proExpiresAt: new Date() };
-    const u = await User.findByIdAndUpdate(req.params.id, { $set: set }, { new: true });
+    const u = await User.findByIdAndUpdate(req.params.id, { $set: set }, { returnDocument: 'after' });
     if (!u) return res.status(404).json({ error: 'Not found' });
     res.json({ user: userRow(u) });
   } catch (e) {
@@ -181,7 +181,7 @@ router.patch('/users/:id/pro', oid(), body('isPro').isBoolean(), body('proExpire
 router.patch('/users/:id/ban', oid(), body('isBanned').isBoolean(), validate, async (req, res, next) => {
   try {
     if (req.params.id === req.user.id) return res.status(400).json({ error: 'You cannot ban yourself' });
-    const u = await User.findByIdAndUpdate(req.params.id, { isBanned: req.body.isBanned === true || req.body.isBanned === 'true' }, { new: true });
+    const u = await User.findByIdAndUpdate(req.params.id, { isBanned: req.body.isBanned === true || req.body.isBanned === 'true' }, { returnDocument: 'after' });
     if (!u) return res.status(404).json({ error: 'Not found' });
     res.json({ user: userRow(u) });
   } catch (e) {
