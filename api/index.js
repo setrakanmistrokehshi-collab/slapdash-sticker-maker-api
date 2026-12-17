@@ -17,6 +17,7 @@ import adminRoutes from './_routes/admin.js';
 dotenv.config({ path: ['.env.local', '.env'] });
 
 const app = express();
+const API_PREFIX = '/api/v1';
 app.set('trust proxy', 1); // Vercel sits in front: needed for the real client IP (rate limits)
 app.disable('x-powered-by');
 console.info('API: initialized');
@@ -54,7 +55,7 @@ app.get('/', (_req, res) => {
   res.json({
     ok: true,
     service: 'Slapdash API',
-    health: '/api/health',
+    health: `${API_PREFIX}/health`,
   });
 });
 
@@ -72,21 +73,21 @@ app.use(async (_req, res, next) => {
 app.use(globalLimiter);
 
 // Webhook MUST receive the raw bytes (signature is over the exact body) => before express.json().
-app.post('/api/billing/webhook', express.raw({ type: 'application/json', limit: '1mb' }), webhookHandler);
+app.post(`${API_PREFIX}/billing/webhook`, express.raw({ type: 'application/json', limit: '1mb' }), webhookHandler);
 
 app.use(express.json({ limit: '100kb' }));
 app.use(cookieParser());
 app.use(mongoSanitize({ replaceWith: '_' })); // strips $ and . operators (NoSQL injection)
 app.use(originCheck);
 
-app.use('/api/auth', authRoutes);
-app.use('/api/upload', uploadRoutes);
-app.use('/api/creations', creationRoutes);
-app.use('/api/billing', billingRoutes);
-app.use('/api/admin', adminRoutes);
-app.use('/api', publicRoutes);
+app.use(`${API_PREFIX}/auth`, authRoutes);
+app.use(`${API_PREFIX}/upload`, uploadRoutes);
+app.use(`${API_PREFIX}/creations`, creationRoutes);
+app.use(`${API_PREFIX}/billing`, billingRoutes);
+app.use(`${API_PREFIX}/admin`, adminRoutes);
+app.use(API_PREFIX, publicRoutes);
 
-app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
+app.use(API_PREFIX, (_req, res) => res.status(404).json({ error: 'Not found' }));
 
 // Never leak stack traces or internals.
 // eslint-disable-next-line no-unused-vars

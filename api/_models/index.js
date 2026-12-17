@@ -21,7 +21,7 @@ export const User = make(
       totalSpent: { type: Number, default: 0 },
       createdAt: { type: Date, default: Date.now, index: true },
     },
-    { versionKey: false }
+    { timestamps: true, versionKey: false }
   )
 );
 
@@ -39,7 +39,7 @@ export const Creation = make(
       flagged: { type: Boolean, default: false },
       createdAt: { type: Date, default: Date.now, index: true },
     },
-    { versionKey: false }
+    { timestamps: true, versionKey: false }
   )
 );
 
@@ -55,7 +55,7 @@ export const Template = make(
       isTrending: { type: Boolean, default: false, index: true },
       createdAt: { type: Date, default: Date.now },
     },
-    { versionKey: false }
+    { timestamps: true, versionKey: false }
   )
 );
 
@@ -74,7 +74,7 @@ export const PaymentLog = make(
       rawEvent: { type: Schema.Types.Mixed, default: null },
       createdAt: { type: Date, default: Date.now, index: true },
     },
-    { versionKey: false }
+    { timestamps: true, versionKey: false }
   )
 );
 
@@ -97,7 +97,7 @@ export const Setting = make(
       watermarkEnabled: { type: Boolean, default: true },
       proPriceDisplay: { type: String, default: 'N800/mo', maxlength: 30 },
     },
-    { versionKey: false }
+    { timestamps: true, versionKey: false }
   )
 );
 

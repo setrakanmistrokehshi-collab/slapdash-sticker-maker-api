@@ -60,15 +60,15 @@ The `_lib`, `_models`, and `_routes` directories use underscores so Vercel does 
 
 | Route group | Purpose |
 |---|---|
-| `/api/health` | API and database status |
-| `/api/auth` | Registration, login, logout, and session |
-| `/api/settings/public` | Public application settings |
-| `/api/templates` | Public templates |
-| `/api/upload` | Authenticated media uploads |
-| `/api/creations` | User creation management |
-| `/api/billing` | Checkout and billing status |
-| `/api/billing/webhook` | Verified Bachs.io webhook receiver |
-| `/api/admin` | Admin-only management endpoints |
+| `/api/v1/health` | API and database status |
+| `/api/v1/auth` | Registration, login, logout, and session |
+| `/api/v1/settings/public` | Public application settings |
+| `/api/v1/templates` | Public templates |
+| `/api/v1/upload` | Authenticated media uploads |
+| `/api/v1/creations` | User creation management |
+| `/api/v1/billing` | Checkout and billing status |
+| `/api/v1/billing/webhook` | Verified Bachs.io webhook receiver |
+| `/api/v1/admin` | Admin-only management endpoints |
 
 ## Environment variables
 
@@ -121,12 +121,12 @@ Never commit real secrets or prefix server-only variables with `VITE_`.
    npm run check
    ```
 
-The API is available at `http://localhost:3000/api`.
+The API is available at `http://localhost:3000/api/v1`.
 
 ## Health check
 
 ```text
-GET /api/health
+GET /api/v1/health
 ```
 
 Successful response:
@@ -188,7 +188,7 @@ The global limit can be changed with `GLOBAL_RATE_MAX`.
 2. Add the webhook endpoint:
 
    ```text
-   https://YOUR-DOMAIN.vercel.app/api/billing/webhook
+   https://YOUR-DOMAIN.vercel.app/api/v1/billing/webhook
    ```
 
 3. Subscribe to:
@@ -218,4 +218,4 @@ Before production:
 - Test registration, login, uploads, and admin access.
 - Complete one sandbox purchase and one subscription renewal.
 - Verify webhook events appear in the payment logs.
-- Confirm `/api/health` reports `database: "connected"`.
+- Confirm `/api/v1/health` reports `database: "connected"`.

@@ -9,7 +9,7 @@ import { single, sniff, uploadBuffer, destroyImage } from '../_lib/files.js';
 import { PRODUCT_KEYS } from '../_lib/bachs.js';
 
 const router = Router();
-// Every /api/admin/* request: rate limit -> verified JWT -> role/ADMIN_EMAILS check (server-side, always).
+// Every /api/v1/admin/* request: rate limit -> verified JWT -> role/ADMIN_EMAILS check (server-side, always).
 router.use(adminLimiter, isAdmin);
 
 const oid = (name = 'id') => param(name).custom((v) => mongoose.isValidObjectId(v)).withMessage('bad id');
@@ -24,7 +24,7 @@ const byDay = (field) => ({ $dateToString: { format: '%Y-%m-%d', date: field } }
 const STOP = new Set('the a an and or of to in on for with is it my me you your i we this that at be are was so'.split(' '));
 
 // ------------------------------ OVERVIEW ------------------------------
-router.get('/stats', async (req, res, next) => {
+router.get('/stats', async (_req, res, next) => {
   try {
     const now = new Date();
     const today = startOfDay();

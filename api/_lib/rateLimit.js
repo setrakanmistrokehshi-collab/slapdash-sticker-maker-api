@@ -56,7 +56,7 @@ const MIN = 60 * 1000;
 const HOUR = 60 * MIN;
 
 export const globalLimiter = make('global', 15 * MIN, Number(process.env.GLOBAL_RATE_MAX) || 100, 'Too many requests, slow down.', {
-  skip: (req) => req.path.startsWith('/api/billing/webhook') || req.path.startsWith('/api/admin'),
+  skip: (req) => req.path.startsWith('/api/v1/billing/webhook') || req.path.startsWith('/api/v1/admin'),
 });
 export const adminLimiter = make('admin', 15 * MIN, 600, 'Too many admin requests.');
 // 5 failed attempts / 15 min per IP; successful logins do not count. Also protects admin login (same endpoint).
