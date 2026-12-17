@@ -392,7 +392,7 @@ router.put(
       const set = {};
       for (const k of ['maintenanceMode', 'adsEnabled', 'watermarkEnabled']) if (req.body[k] !== undefined) set[k] = req.body[k] === true || req.body[k] === 'true';
       if (req.body.proPriceDisplay !== undefined) set.proPriceDisplay = cleanText(req.body.proPriceDisplay, 30);
-      const doc = await Setting.findOneAndUpdate({ key: 'global' }, { $set: set }, { upsert: true, new: true }).lean();
+      const doc = await Setting.findOneAndUpdate({ key: 'global' }, { $set: set }, { upsert: true, returnDocument: 'after' }).lean();
       bustSettings();
       res.json(doc);
     } catch (e) {

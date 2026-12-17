@@ -113,7 +113,7 @@ async function handleCheckout(checkoutId, event) {
   const claim = await PaymentLog.findOneAndUpdate(
     { checkoutId, applied: { $ne: true } },
     { $set: { status: 'succeeded', applied: true, userId: user._id, email: user.email, productId: key, amount: expected, currency: 'NGN', rawEvent: event } },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: 'after' }
   ).catch((e) => (e?.code === 11000 ? null : Promise.reject(e)));
   if (!claim) return 'duplicate';
   await grant({
